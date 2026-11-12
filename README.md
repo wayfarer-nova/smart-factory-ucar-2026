@@ -113,6 +113,19 @@ rosrun ucar_nav line_follower_traffic_with_avoid.py --debug    # 带摄像头调
 --no-camera-profile / --no-camera-restore          # 不写 / 不回滚摄像头参数
 ```
 
+### 单独验证红绿灯模型
+
+不想起 ROS 全流程时，用 `scripts/traffic_light_demo.py` 只验证「权重 + 现场光照 + 箭头方向」：
+
+```bash
+export TRAFFIC_YOLO_ROOT=~/yolov5-v1.0
+python scripts/traffic_light_demo.py --source 0                     # 摄像头实时
+python scripts/traffic_light_demo.py --source test.jpg --save out/  # 单张图 / 目录
+python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭头几何校验
+```
+
+`--geom` 会把模型类别和白箭头的几何判定并排打出来。两者不一致时最值得排查：灯色对、箭头错，通常是灯面反光或检测框偏了。
+
 > 地图相关参数（导航点、终点、AMCL 初始位姿）是**针对我们那张场地地图**标定的，换场地必须重标，否则车会撞。
 
 ## 6. 关键设计（为什么这么写）
