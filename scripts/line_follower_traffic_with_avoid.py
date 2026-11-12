@@ -209,6 +209,15 @@ TRAFFIC_CLASSES = {
     2: "right",
     3: "straight",
 }
+# 红绿灯「双层判定」的开关。
+# 第一层：YOLOv5 输出 4 类（left/red/right/straight）。
+# 第二层：左/右箭头再用「白箭头几何」兜底 —— 裁出检测框，HSV 取高亮低饱和像素，
+#         按三宫格分布判断箭头朝向。灯面反光、远处小目标时，几何往往比模型稳。
+#   True（旧版行为）：模型和几何都是 left/right 时，以几何为准。
+#   False（比赛最终版行为）：几何只打印不覆盖，日志里是 geom=log_only，
+#                            避免反光把模型的正确结果带偏。
+TRAFFIC_GEOM_OVERRIDE = os.environ.get(
+    "TRAFFIC_GEOM_OVERRIDE", "0").strip().lower() in ("1", "true", "yes", "on")
 TRAFFIC_TO_MODE = {
     "left": 0,
     "straight": 1,
@@ -704,7 +713,8 @@ class TrafficDetector(object):
             (1, 3, self.imgsz, self.imgsz), device=self.device))
         print("[TRAFFIC] 模型就绪 device=%s conf=%.2f" %
               (self.device, self.conf))
-        print("[TRAFFIC] flip=%s geom=log_only" % self.flip)
+        print("[TRAFFIC] flip=%s geom=%s" % (
+            self.flip, "override" if TRAFFIC_GEOM_OVERRIDE else "log_only"))
         if self.show_window:
             cv2.namedWindow("Traffic", cv2.WINDOW_NORMAL)
 
@@ -783,6 +793,10 @@ class TrafficDetector(object):
                 crop = view[max(0, y1):max(0, y2), max(0, x1):max(0, x2)]
                 geom_label, geom_score = self.arrow_geom_label(crop)
                 final_label = model_label
+                if (TRAFFIC_GEOM_OVERRIDE
+                        and model_label in ("left", "right")
+                        and geom_label in ("left", "right")):
+                    final_label = geom_label
                 detections.append((final_label, float(confidence),
                                    (x1, y1, x2, y2),
                                    model_label, geom_label, geom_score, class_id))

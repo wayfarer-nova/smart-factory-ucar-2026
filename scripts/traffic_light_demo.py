@@ -13,8 +13,12 @@
     python traffic_light_demo.py --source 0                          # 摄像头实时
     python traffic_light_demo.py --source pics/ --save out/          # 批量跑目录
     python traffic_light_demo.py --source 0 --geom                   # 额外做白箭头几何校验
+    python traffic_light_demo.py --source 0 --geom-override          # 几何结果覆盖模型的 left/right
 
 类别映射（与比赛权重一致）：0 left / 1 red / 2 right / 3 straight
+
+双层判定：模型是第一层；第二层是白箭头几何。默认几何只打印（log_only），
+比赛最终版就是这个行为；加 --geom-override 恢复「几何覆盖模型」的旧版做法。
 
 注意：本脚本 import 的是 YOLOv5 工程里的工具函数，不复制其源码（GPL-3.0）。
 """
@@ -99,7 +103,8 @@ def arrow_geom_label(crop):
 
 
 class TrafficDetector(object):
-    def __init__(self, yolo_root, weights, imgsz=320, conf=0.50, flip=True):
+    def __init__(self, yolo_root, weights, imgsz=320, conf=0.50, flip=True,
+                 geom_override=False):
         if yolo_root and yolo_root not in sys.path:
             sys.path.insert(0, yolo_root)
 
@@ -113,6 +118,7 @@ class TrafficDetector(object):
         self.imgsz = imgsz
         self.conf = conf
         self.flip = flip
+        self.geom_override = geom_override
         self.device = torch_utils.select_device("")
 
         try:
@@ -150,8 +156,13 @@ class TrafficDetector(object):
                     continue
                 crop = view[max(0, y1):max(0, y2), max(0, x1):max(0, x2)]
                 geom_label, geom_score = arrow_geom_label(crop)
+                final_label = label
+                if (self.geom_override
+                        and label in ("left", "right")
+                        and geom_label in ("left", "right")):
+                    final_label = geom_label
                 detections.append(
-                    (label, float(row[4]), (x1, y1, x2, y2), geom_label, geom_score))
+                    (final_label, float(row[4]), (x1, y1, x2, y2), geom_label, geom_score))
 
         detections.sort(key=lambda item: item[1], reverse=True)
         return detections
@@ -214,6 +225,8 @@ def main():
     parser.add_argument("--conf", type=float, default=0.50)
     parser.add_argument("--no-flip", action="store_true", help="关闭镜像（相机未镜像时用）")
     parser.add_argument("--geom", action="store_true", help="额外打印白箭头几何校验结果")
+    parser.add_argument("--geom-override", action="store_true",
+                        help="几何结果覆盖模型的 left/right（旧版双层判定行为）")
     parser.add_argument("--save", default="", help="保存标注结果到这个目录")
     parser.add_argument("--no-display", action="store_true", help="不弹窗（服务器/无桌面）")
     args = parser.parse_args()
@@ -224,9 +237,11 @@ def main():
 
     detector = TrafficDetector(
         os.path.expanduser(args.yolo_root), weights,
-        imgsz=args.imgsz, conf=args.conf, flip=not args.no_flip)
-    print("[DEMO] weights=%s imgsz=%d conf=%.2f flip=%s"
-          % (weights, args.imgsz, args.conf, not args.no_flip))
+        imgsz=args.imgsz, conf=args.conf, flip=not args.no_flip,
+        geom_override=args.geom_override)
+    print("[DEMO] weights=%s imgsz=%d conf=%.2f flip=%s geom=%s"
+          % (weights, args.imgsz, args.conf, not args.no_flip,
+             "override" if args.geom_override else "log_only"))
 
     if args.save:
         if not os.path.isdir(args.save):
