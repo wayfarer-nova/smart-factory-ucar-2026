@@ -1,0 +1,28 @@
+<launch>
+  <!--
+    Optional launch for the fixed initial straight segment.
+    move_base publishes to /cmd_vel_nav first; initial_straight_gate publishes to /cmd_vel.
+  -->
+
+  <include file="$(find ucar_nav)/launch/config/move_base_lzb/test_ucar_navigation.launch">
+    <arg name="cmd_vel_topic" value="/cmd_vel_nav" />
+  </include>
+
+  <node name="initial_straight_gate"
+        pkg="ucar_nav"
+        type="initial_straight_gate.py"
+        output="screen">
+    <remap from="cmd_vel_nav" to="/cmd_vel_nav" />
+    <remap from="cmd_vel_out" to="/cmd_vel" />
+    <remap from="odom" to="/odom_ekf" />
+
+    <param name="straight_distance" value="0.40" />
+    <param name="forward_speed" value="0.15" />
+    <param name="kp_yaw" value="1.2" />
+    <param name="max_wz" value="0.35" />
+    <param name="trigger_speed" value="0.02" />
+    <param name="timeout" value="5.0" />
+    <param name="stop_duration" value="0.20" />
+    <param name="rate" value="30.0" />
+  </node>
+</launch>

@@ -1,0 +1,48 @@
+# 第三方组件与许可说明
+
+本仓库**只包含我们自己编写的代码**（`scripts/` 与 `config/` 下的调参文件）。
+下列组件是运行依赖，未随仓库分发；使用前请自行获取并遵守其各自的许可。
+
+## 1. 讯飞 ucar 教学套件（未包含，不可再分发）
+
+| 组件 | 用途 | 状态 |
+|---|---|---|
+| `ucar_controller` | 底盘驱动：`/cmd_vel` → 电机，`/odom` 回传 | 厂商提供 |
+| `ucar_nav` | 导航启动文件、地图、`amcl` 配置承载包 | 厂商提供（我们只在其上做参数标定） |
+| `meq` / `img_err_new9` | 传统视觉巡线模块，输出横向误差 | 厂商提供，**接口见 docs/** |
+| `ydlidar` / `rf2o_laser_odometry` / `robot_pose_ekf` | 雷达驱动与里程计融合 | 开源（BSD / 各自许可） |
+
+> `img_err_new9` 与 `ucar_controller` 的源码版权归原厂商所有，**不要**因为「比赛代码开源」就把它们一起推上 GitHub。
+> 本仓库只提供调用接口说明（[docs/img_err_new9_接口.md](docs/img_err_new9_接口.md))，使用者需自行安装官方套件。
+
+> 补充：套件里的**讯飞 MSC 离线语音 SDK**（`xf_mic_asr_offline_yh1`，含 `libmsc.so`、`qisr.h`、`msp_cmn.h` 等）
+> 同属第三方，本仓库不收录。另外，若底盘驱动是在厂商代码上修改而来（例如由学长调过参数或回调），
+> **那份改动的版权链仍属于厂商**，因此同样不收录 —— 我们只发布自己编写的策略层与标定文件。
+
+## 2. YOLOv5（运行时依赖，未包含）
+
+- 仓库：https://github.com/ultralytics/yolov5
+- 许可：**GPL-3.0**（v5 代码）；早期 fork 可能为 AGPL-3.0，请以你实际使用的版本为准
+- 本仓库只通过 `sys.path` 导入其 `utils` 模块，并加载自训练的 checkpoint，**不包含**其源码与权重
+
+⚠️ 如果你打算把 YOLOv5 源码复制进本仓库，整个仓库就必须改为 GPL-3.0 兼容许可（MIT 不再适用）。
+
+## 3. 训练权重 `traffic_v1.pt`（未包含）
+
+- 由我们用自己的红绿灯数据集训练，权重文件不随仓库分发（体积与赛事合规考虑）
+- 检测类别：`0 left` / `1 red` / `2 right` / `3 straight`
+- 想复现：自采数据 → 按上述类别标注 → YOLOv5 训练 → 导出 checkpoint（含 `model` 键）
+
+## 4. ROS 与算法库
+
+| 包 | 许可 |
+|---|---|
+| `move_base` / `costmap_2d` / `amcl` / `navfn` / `global_planner` | BSD-3-Clause |
+| `teb_local_planner` | BSD-3-Clause |
+| `OpenCV` | Apache-2.0 |
+| `PyTorch` | BSD-3-Clause |
+| `espeak` | GPL-3.0（仅作为系统命令调用，未链接） |
+
+## 5. 赛事材料
+
+比赛秩序册、规则补充通知等 PDF **不在本仓库内**，版权归赛事组委会，请勿转载。

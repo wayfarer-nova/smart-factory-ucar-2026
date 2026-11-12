@@ -1,0 +1,52 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---- ROS / catkin ----
+build/
+devel/
+devel_isolated/
+logs/
+.catkin_workspace
+*.bag
+*.pcap
+
+# ---- 模型权重与数据集（体积大，走 Release 或自行训练）----
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+datasets/
+
+# ---- 比赛/现场产物 ----
+*.mp4
+*.avi
+*.png
+*.jpg
+*.jpeg
+runs/
+outputs/
+!docs/images/
+!docs/images/**
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 本地私密配置（不要提交）----
+.env
+*.secret
+local_*.yaml

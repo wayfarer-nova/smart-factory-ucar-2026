@@ -1,0 +1,14 @@
+# 仅列出 pip 侧依赖；ROS 相关包（rospy / geometry_msgs / sensor_msgs /
+# nav_msgs / actionlib_msgs / std_srvs / cv_bridge）由 ROS Melodic 提供。
+#
+# 实车环境：Ubuntu 18.04 + ROS Melodic + Python 3.6
+# Python 3.6 对版本很挑，下面给的是当时能装上并跑通的上限组合。
+
+numpy<1.20
+opencv-python<4.6
+torch<=1.10.0
+
+# 说明：
+# 1. YOLOv5 的 utils 模块不在 pip 里，需要单独 clone 到 TRAFFIC_YOLO_ROOT。
+# 2. 摄像头参数写入依赖系统命令 v4l2-ctl：sudo apt install v4l-utils
+# 3. 语音播报依赖：sudo apt install espeak
