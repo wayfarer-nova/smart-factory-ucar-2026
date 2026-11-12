@@ -1,0 +1,94 @@
+diff --git a/source/main.c b/source/main.c
+--- a/source/main.c
++++ b/source/main.c
+@@ -4,8 +4,14 @@
+ #include "lisa_thread.h"
+ #include "task_algo.h"
+ #include "ls_app_device.h"
++#include "MySPI.h"
++#include "stdio.h"
++#include <stdlib.h>
++#include "WS2812B.h"
++#include "Timer.h"
+ 
+-#define ALGO_RAM_INST_MEM_SIZE      (113792) //115840 - 2k
++
++#define ALGO_RAM_INST_MEM_SIZE      (100000) //115840 - 2k
+ #define ALGO_VOICE_BIN_MEM_SIZE     (2048) //2k
+ #define ALGO_RAM_SHARE_MEM_SIZE     (58848)
+ 
+@@ -14,6 +20,15 @@
+ static uint8_t s_algo_voice_mem[ALGO_VOICE_BIN_MEM_SIZE] __attribute__((aligned(32)));
+ 
+ extern void shell_heap_summary(void);
++
++int8_t PA10_Init_Flag = 1;
++int8_t CLK_Init_Flag = 1;
++int8_t SPI_Init_Flag = 1;
++int8_t Power_Init_Flag = 1;
++int8_t SendData_Flag = 1;
++
++//User use
++volatile uint8_t Cmd_flag = 0;
+ 
+ int32_t get_vcc_power()
+ {
+@@ -45,6 +60,11 @@
+ 
+     static int get_adc_cnt = 0;
+     static int adc_power = 0;
++
++    WS2812B_Init();
++    MySPI_Init_State();
++    Timer_Init();
++    
+     while (1) {
+         if (get_adc_cnt < 3) {
+             get_adc_cnt++;
+diff --git a/source/listen/app/ls_app_cfg_mgr.c b/source/listen/app/ls_app_cfg_mgr.c
+--- a/source/listen/app/ls_app_cfg_mgr.c
++++ b/source/listen/app/ls_app_cfg_mgr.c
+@@ -14,6 +14,10 @@
+ #include <stdbool.h>
+ #include <string.h>
+ #include "ls_app_algo.h"
++
++
++//User use
++extern volatile uint8_t Cmd_flag;
+ 
+ #define TAG "cfg_parser"
+ 
+@@ -444,6 +448,32 @@
+ 		if (keyword) {
+             if (keyword_compare(keyword, strlen(keyword), (const char *)tmp_item.keywords, tmp_item.keyword_size)) {
+                 if (s_reply_switch != 0) active_play_audios(tmp_item.play_type, (const char *)tmp_item.play_audio, tmp_item.audio_size);
++                
++                extern void  WS2812B_Straight();
++                extern void  WS2812B_Left();
++                extern void  WS2812B_Right();
++                extern void  WS2812B_Red_Light();
++                extern void  WS2812B_OFF();
++                if (keyword_compare( "she zhi wei zhi xing" ,strlen( "she zhi wei zhi xing" ),(const char *)tmp_item.keywords, tmp_item.keyword_size))
++                {
++                    Cmd_flag = 1; 
++                }
++                else if (keyword_compare( "she zhi wei zuo zhuan" ,strlen( "she zhi wei zuo zhuan" ),(const char *)tmp_item.keywords, tmp_item.keyword_size))
++                {
++                    Cmd_flag = 2; 
++                }
++                else if (keyword_compare( "she zhi wei you zhuan" ,strlen( "she zhi wei you zhuan" ),(const char *)tmp_item.keywords, tmp_item.keyword_size))
++                {
++                    Cmd_flag = 3; 
++                }
++                else if (keyword_compare( "she zhi wei hong deng" ,strlen( "she zhi wei hong deng" ),(const char *)tmp_item.keywords, tmp_item.keyword_size))
++                {
++                    Cmd_flag = 4; 
++                }
++                else if (keyword_compare( "guan deng" ,strlen( "guan deng" ),(const char *)tmp_item.keywords, tmp_item.keyword_size))
++                {
++                    Cmd_flag = 5; 
++                }
+                 uart_send_data((const char *)tmp_item.send_pro_buf, tmp_item.send_pro_len);
+ 				return true;
+ 			}
