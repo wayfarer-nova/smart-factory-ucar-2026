@@ -31,6 +31,23 @@ AMCL 定位
 - **避障**：锥桶/挡板进入雷达前向扇区即触发，按「停 → 横移让位 → (环岛额外转向) → 直行越过 → 横移回赛道」的定时序执行，期间关闭视觉 PID，结束后对环岛计时做补偿。
 - **安全**：前向 0.40 m 强制停车、退出时连续发布零速、摄像头参数可回滚。
 
+### 国赛完整流程：两个进程接力
+
+上面这条链是**下半程**。国赛的任务由这个总控入口串起来：它负责子任务2（生产区厂牌停车）和子任务3（仿真协同），跑完再把控制权交给巡线节点。子任务1 的二维码/大模型部分不在本仓库（见 [NOTICE](NOTICE.md)，那部分由学长实现，我们只通过交接文件消费它的结果）。
+
+```
+scripts/line_follower_nav_guo.py        总控（国赛入口）
+  ├─ 上电自检：ROS 节点 / 雷达 / 定位 / 相机参数全复位
+  ├─ 子任务2：导航到生产区 → 厂牌 YOLOv5 识别（sign_pc_v4.pt）→ 贴墙对齐 → 定点停车
+  ├─ 子任务3：TCP 通知仿真电脑跑 Gazebo 任务 → 等 RESULT → 解析货物 / 仓库
+  └─ 导航到红绿灯引导点 → 左右摆头校正 AMCL 定位 → os.execv() 交接
+        └─► scripts/line_follower_traffic_with_avoid.py  （红绿灯 → 巡线 → 避障 → 停车）
+```
+
+用 `os.execv` 而不是 `subprocess`，是为了让第二个进程**原地复用同一个进程镜像和相机句柄**，避免重新 `rospy.init_node`、重开 `/dev/video0` 带来的抖动与参数残留。代价是总控日志在这里断掉，排障要看两段日志。
+
+总控代码保持了比赛现场风格（单行多语句、大量短变量名、字符串状态机），可读性一般，但它是**比赛当天真正跑的那份**，我们没有为了好看去重写它。逐段说明见 [docs/国赛流程.md](docs/国赛流程.md)。
+
 ## 2. 硬件平台
 
 | 部件 | 说明 |
@@ -53,19 +70,23 @@ AMCL 定位
 | 视觉 | OpenCV、PyTorch、YOLOv5（`torch.load` 直接读 checkpoint） |
 | 厂商套件 | 讯飞 ucar 教学包：`ucar_nav`、`ucar_controller`、`meq`（**不在本仓库**，见 [NOTICE](NOTICE.md)） |
 
-> ⚠️ 依赖里有两块**不是本仓库的代码**：`img_err_new9`（厂商传统视觉模块，接口见 [docs/img_err_new9_接口.md](docs/img_err_new9_接口.md)）和 YOLOv5 训练权重 `traffic_v1.pt`。缺这两样，节点可以起来但巡线/识别会直接报错退出。
+> ⚠️ 依赖里有几块**不是本仓库的代码**：`img_err_new9`（厂商传统视觉模块，接口见 [docs/img_err_new9_接口.md](docs/img_err_new9_接口.md)）、YOLOv5 源码，以及两组训练权重（`traffic_v1.pt` 红绿灯 / `sign_pc_v4.pt` 厂牌）。缺这些，节点可以起来，但巡线或识别会直接报错退出。
 
 ## 4. 目录结构
 
 ```
 smart-factory-ucar-2026/
 ├─ scripts/
-│  ├─ line_follower_traffic_with_avoid.py   主节点（导航 + 识别 + 巡线 + 避障）
-│  └─ initial_straight_gate.py              可选：起步 0.4 m 直行闸门，隔离 move_base 与巡线
+│  ├─ line_follower_nav_guo.py               国赛总控（厂牌停车 + 仿真协同 + 交接巡线）
+│  ├─ car_test_client.py                     仿真电脑 TCP 客户端（START_GAZEBO---<类别>）
+│  ├─ line_follower_traffic_with_avoid.py    巡线主节点（红绿灯 + 巡线 + 避障）
+│  ├─ traffic_light_demo.py                  脱离 ROS 的红绿灯模型验证脚本
+│  └─ initial_straight_gate.py               可选：起步 0.4 m 直行闸门，隔离 move_base 与巡线
 ├─ config/
 │  ├─ launch/                               ucar_nav 的导航启动文件（4 个变体）
 │  └─ move_base_lzb/                        move_base / TEB / costmap 参数
 ├─ docs/
+│  ├─ 国赛流程.md                             总控的阶段划分、仿真协议、场地常量
 │  ├─ 参数说明.md                            所有可调参数的含义与调法
 │  ├─ img_err_new9_接口.md                   厂商视觉模块的接口契约
 │  ├─ TEB朝向问题诊断命令.txt                 调 TEB 时的排查步骤
@@ -102,6 +123,14 @@ rosrun ucar_nav line_follower_traffic_with_avoid.py            # 静默
 rosrun ucar_nav line_follower_traffic_with_avoid.py --debug    # 带摄像头调试窗口
 ```
 
+国赛完整流程（含厂牌停车与仿真协同）从总控入口起，跑完子任务2/3 会自动 `execv` 交接给上面的巡线节点：
+
+```bash
+export SIM_PC_IP=192.168.0.50 SIM_PC_PORT=8888        # 现场仿真电脑地址
+export SIGN_WEIGHTS=$TRAFFIC_YOLO_ROOT/weights/sign_pc_v4.pt
+rosrun ucar_nav line_follower_nav_guo.py
+```
+
 调试时也可以用键盘兜底：运行中按 `0/1/2` 直接指定左环 / 直行 / 右环，跳过红绿灯识别。常用参数：
 
 ```bash
@@ -130,6 +159,9 @@ python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭�
 
 ## 6. 关键设计（为什么这么写）
 
+- **厂牌停车用「已知矩形 + 贴边切线」，不用视觉伺服**。停车框在赛前就标成 `PARK_X_*` / `PARK_Y_*` 矩形，激光打到哪条边就以那条边为切线对齐（`c4_wall_tangent`），再按「粗对齐 12° → 细调 5 cm → 慢爬」三段收敛。墙面和锥桶用 `y_span` / `x_span` 的比例区分，避免把锥桶当成墙去贴。
+- **仿真协同是同步阻塞的，但失败不阻塞后续任务**。发 `START_GAZEBO---<类别>` 先等 ACK，再等 RESULT（超时 780 s）；超时或仿真端异常走兜底路径继续发车，因为子任务3 失败不该拖死整场。
+- **交接点复用 AMCL 而不是强制初始位姿**。子任务3 结束到红绿灯入口，到点后按**当前位姿**重发 `/initialpose`，再左右摆头（`±0.18 m/s`）让定位收敛；用固定 `-90°` 硬覆盖反而会把已经收敛的定位打散。
 - **两套摄像头 profile**。红绿灯要低曝光、长焦看清远距离灯色；巡线要高增益、亮一些看清地面线。v4l2 控制是设备级状态，所以在每个阶段切换前重新写入，并在退出时恢复启动前的值，避免污染下一场比赛。
 - **跨灯态多轮确认**。红灯常亮时单帧结果稳定但可能是上一条路线的残留；要求「同一方向连续 N 帧 + 至少 M 轮」才采用，`--traffic-rounds 2` 时第一轮不前进，只做确认。
 - **红绿灯双层判定：YOLO + 白箭头几何**。第一层模型给 4 类；第二层对左/右箭头再裁一次检测框，HSV 取高亮低饱和的白箭头像素，按三宫格分布判断朝向——远处小目标、灯面过曝时，几何往往比模型稳。早期版本让几何覆盖模型（`TRAFFIC_GEOM_OVERRIDE=1`），最终版改成**只记录不覆盖**（日志里 `geom=log_only`），因为反光会把几何带偏；两个结果都打印，现场排「灯色对、箭头错」时一眼能看出来。
@@ -144,8 +176,10 @@ python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭�
 ## 8. 已知限制
 
 - 视觉巡线依赖厂商模块 `img_err_new9`，**未开源**，本仓库只保留调用契约；没有它无法跑通巡线。
-- 未附带训练权重与数据集（体积 + 版权原因），需要自己训练 4 类红绿灯检测器，或换成任意 YOLOv5 checkpoint 后改 `TRAFFIC_CLASSES`。
-- 场地相关常量（导航点、终点、环岛计时）是单场地标定值，不具备泛化性；这是「比赛代码」而非「产品代码」。
+- 未附带训练权重与数据集（体积 + 版权原因），需要自己训练 4 类红绿灯检测器与厂牌检测器，或换成任意 YOLOv5 checkpoint 后改对应类别表。
+- **总控与巡线是两个进程**，`os.execv` 之后前一段日志会断，stdout 缓冲里的最后几行可能丢失；排障建议 `stdbuf -oL` 或写文件。
+- 仿真协同需要一台跑 Gazebo 的电脑，协议与目标类别是 2026 赛题专用，换赛题得改 `car_test_client.py` 与仿真端。
+- 场地相关常量（`NAV_PTS`、`PARK_*`、`TRAFFIC_GUIDE_PT`、环岛计时）是单场地标定值，不具备泛化性；这是「比赛代码」而非「产品代码」。
 - 未做单元测试；验证方式是实车跑完整赛道。
 - 代码在 Python 2/3 兼容写法下维护（`catkin` 环境遗留），新项目建议直接删掉兼容分支。
 
