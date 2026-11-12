@@ -87,6 +87,7 @@ smart-factory-ucar-2026/
 │  └─ move_base_lzb/                        move_base / TEB / costmap 参数
 ├─ docs/
 │  ├─ 国赛流程.md                             总控的阶段划分、仿真协议、场地常量
+│  ├─ 子任务1接口.md                          子任务1 交接 JSON 的字段契约
 │  ├─ 参数说明.md                            所有可调参数的含义与调法
 │  ├─ img_err_new9_接口.md                   厂商视觉模块的接口契约
 │  ├─ TEB朝向问题诊断命令.txt                 调 TEB 时的排查步骤
