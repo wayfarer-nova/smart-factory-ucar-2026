@@ -121,5 +121,5 @@ git apply ../light_flow/patches/0001-voice-command-and-lamp.patch
 
 ## 8. 许可
 
-`light_flow/src/` 与 `patches/` 是本队原创，随本仓库以 MIT 发布。
+`light_flow/src/` 与 `patches/` 是本项目原创，随本仓库以 MIT 发布。
 MarsSDK 及其它厂商代码版权归讯飞，**不在本仓库分发**；patch 只含我们改动的那几行，用于在有 SDK 的机器上复现。

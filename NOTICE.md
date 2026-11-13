@@ -5,11 +5,11 @@
 
 ## 0. 代码归属说明
 
-- `scripts/` 下的代码由本队（嘉兴大学 · 知轶讯飞一队）编写，以 MIT 发布。
-- **仿真协同的 TCP 协议不是本队原创**：`START_GAZEBO---<类别>` / ACK / RESULT 这套交互沿用 2025 赛季前序队伍的实现（`socket_server.py` 仿真端、`cs715.py` 车端）。2026 年我们按新赛题重写为独立的 `scripts/car_test_client.py`，但协议设计应归功于前序实现。
+- `scripts/` 下的代码为本项目原创，以 MIT 发布。
+- **仿真协同的 TCP 协议不是本项目原创**：`START_GAZEBO---<类别>` / ACK / RESULT 这套交互沿用 2025 赛季前序队伍的实现（`socket_server.py` 仿真端、`cs715.py` 车端）。2026 年我们按新赛题重写为独立的 `scripts/car_test_client.py`，但协议设计应归功于前序实现。
 - 学长编写的 `ccss1.py` / `ccss2.py` / `ccss2_10qr.py` / `ccss3.py`（子任务1 相关）**未收录**本仓库，版权归原作者。
 - 底盘/驱动层若是在厂商代码上修改而来（例如调过参数或回调），那份改动的版权链仍属于厂商，因此同样不收录 —— 我们只发布自己编写的策略层与标定文件。
-- 红绿灯灯板是本队自制（硬件自绘、固件自写），但固件跑在讯飞的 MarsSDK 上：我们发布的是 `light_flow/src/` 六个自写文件，加上 `light_flow/patches/` 里对 SDK 两处文件的改动（`main.c` 挂初始化、`ls_app_cfg_mgr.c` 把语音关键词翻译成 `Cmd_flag`）。SDK 本体、语音模型、提示音与工具链均不收录。
+- 红绿灯灯板为本项目自制（硬件自绘、固件自写），但固件跑在讯飞的 MarsSDK 上：我们发布的是 `light_flow/src/` 六个自写文件，加上 `light_flow/patches/` 里对 SDK 两处文件的改动（`main.c` 挂初始化、`ls_app_cfg_mgr.c` 把语音关键词翻译成 `Cmd_flag`）。SDK 本体、语音模型、提示音与工具链均不收录。
 
 ## 1. 讯飞 ucar 教学套件（未包含，不可再分发）
 
@@ -35,7 +35,7 @@
 | 语音识别模型 / 唤醒词 | 关键词识别 | 厂商提供 |
 | `tone/tone_buf.h` + 提示音 mp3 | 播报音 | 厂商提供 |
 | 工具链（`tools/` 下的 JLink 烧录、串口工具） | 编译产物烧写 | 厂商提供 |
-| 16×16 WS2812B 灯板原理图 / PCB | 硬件 | 本队自绘，暂未整理发布 |
+| 16×16 WS2812B 灯板原理图 / PCB | 硬件 | 本项目自绘，暂未整理发布 |
 
 灯板固件的说明见 [light_flow/README.md](light_flow/README.md)。
 
