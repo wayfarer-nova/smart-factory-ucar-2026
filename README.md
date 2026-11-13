@@ -81,10 +81,9 @@ smart-factory-ucar-2026/
 │  ├─ line_follower_nav_guo.py               国赛总控（厂牌停车 + 仿真协同 + 交接巡线）
 │  ├─ car_test_client.py                     仿真电脑 TCP 客户端（START_GAZEBO---<类别>）
 │  ├─ line_follower_traffic_with_avoid.py    巡线主节点（红绿灯 + 巡线 + 避障）
-│  ├─ traffic_light_demo.py                  脱离 ROS 的红绿灯模型验证脚本
-│  └─ initial_straight_gate.py               可选：起步 0.4 m 直行闸门，隔离 move_base 与巡线
+│  └─ traffic_light_demo.py                  脱离 ROS 的红绿灯模型验证脚本
 ├─ config/
-│  ├─ launch/                               ucar_nav 的导航启动文件（4 个变体）
+│  ├─ launch/                               ucar_nav 的导航启动文件（雷达 → EKF → amcl → move_base）
 │  └─ move_base_lzb/                        move_base / TEB / costmap 参数
 ├─ light_flow/                               赛道端红绿灯灯板（CSK5060 + 16×16 WS2812B）
 │  ├─ src/                                   自写应用层：SPI 驱动、GPT 节拍状态机、点阵帧表
@@ -93,15 +92,13 @@ smart-factory-ucar-2026/
 │  ├─ 国赛流程.md                             总控的阶段划分、仿真协议、场地常量
 │  ├─ 子任务1接口.md                          子任务1 交接 JSON 的字段契约
 │  ├─ 参数说明.md                            所有可调参数的含义与调法
-│  ├─ img_err_new9_接口.md                   厂商视觉模块的接口契约
-│  ├─ TEB朝向问题诊断命令.txt                 调 TEB 时的排查步骤
-│  └─ PUBLISHING.md                         开源发布清单（版权/清理/托管）
+│  └─ img_err_new9_接口.md                   厂商视觉模块的接口契约
 ├─ requirements.txt
 ├─ NOTICE.md
 └─ LICENSE
 ```
 
-**放置位置**：`config/move_base_lzb/*.yaml` 对应 `ucar_nav/launch/config/move_base_lzb/`，`config/launch/*.launch` 放 `ucar_nav/launch/config/`，`scripts/*.py` 放 `ucar_nav/scripts/` 并 `chmod +x`。`test_ucar_navigation.launch` 里对 yaml 的引用路径依赖这个位置，别打乱。
+**放置位置**：`config/move_base_lzb/*.yaml` 对应 `ucar_nav/launch/config/move_base_lzb/`，`config/launch/*.launch` 放 `ucar_nav/launch/config/`，`scripts/*.py` 放 `ucar_nav/scripts/` 并 `chmod +x`。`ucar_navigation.launch` 里对 yaml 的引用路径依赖这个位置，别打乱。
 
 ## 5. 快速开始
 
