@@ -202,7 +202,7 @@ TRAFFIC_MEQ_ROOT = os.environ.get(
     "TRAFFIC_MEQ_ROOT", os.path.join(UCAR_HOME, "ucar4_ws/src/meq"))
 TRAFFIC_WEIGHTS_DEFAULT = os.environ.get(
     "TRAFFIC_WEIGHTS",
-    os.path.join(TRAFFIC_YOLO_ROOT, "weights/traffic_v1.pt"))
+    os.path.join(TRAFFIC_YOLO_ROOT, "weights/best_traffic_v5_compat.pt"))
 TRAFFIC_CLASSES = {
     0: "left",
     1: "red",

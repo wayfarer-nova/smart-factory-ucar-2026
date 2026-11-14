@@ -46,7 +46,7 @@ GAZEBO_DEFAULT_SIM_PC_IP = os.environ.get('SIM_PC_IP', GAZEBO_DEFAULT_SIM_PC_IP)
 GAZEBO_DEFAULT_SIM_PC_PORT = int(os.environ.get('SIM_PC_PORT', GAZEBO_DEFAULT_SIM_PC_PORT))
 
 HFOV=math.radians(60)
-WEIGHTS=os.environ.get('SIGN_WEIGHTS', os.path.join(YOLO_ROOT,'weights/sign_pc_v4.pt'))
+WEIGHTS=os.environ.get('SIGN_WEIGHTS', os.path.join(YOLO_ROOT,'weights/sign_pc_v4_compat.pt'))
 CAM_ID=0;FLIP=1;W,H=640,480;IMGSZ=320;CONF=0.75;GAMMA=1.0
 CAM_CONTRAST=80;CAM_SATURATION=50;CAM_HUE=0;CAM_GAMMA=100;CAM_SHARPNESS=50
 TARGET=None;TARGET2=None;CN={0:'日用品',1:'电子',2:'食品'};visited=set();task=0

@@ -9,7 +9,7 @@
 用法::
 
     export TRAFFIC_YOLO_ROOT=~/yolov5-v1.0          # 指向你的 yolov5 工程根目录
-    python traffic_light_demo.py --weights weights/best_traffic_v1.pt --source test.jpg
+    python traffic_light_demo.py --weights weights/best_traffic_v5_compat.pt --source test.jpg
     python traffic_light_demo.py --source 0                          # 摄像头实时
     python traffic_light_demo.py --source pics/ --save out/          # 批量跑目录
     python traffic_light_demo.py --source 0 --geom                   # 额外做白箭头几何校验
@@ -215,7 +215,7 @@ def main():
     parser.add_argument("--weights", default=os.environ.get(
         "TRAFFIC_WEIGHTS",
         os.path.join(os.environ.get("TRAFFIC_YOLO_ROOT", "~/yolov5-v1.0"),
-                     "weights", "best_traffic_v1.pt")),
+                     "weights", "best_traffic_v5_compat.pt")),
         help="红绿灯权重 .pt（默认 $TRAFFIC_WEIGHTS）")
     parser.add_argument("--source", default="0",
                         help="图片 / 目录 / '0' 表示摄像头")

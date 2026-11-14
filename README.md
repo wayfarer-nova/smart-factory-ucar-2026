@@ -38,7 +38,7 @@ AMCL 定位
 ```
 scripts/line_follower_nav_guo.py        总控（国赛入口）
   ├─ 上电自检：ROS 节点 / 雷达 / 定位 / 相机参数全复位
-  ├─ 子任务2：导航到生产区 → 厂牌 YOLOv5 识别（sign_pc_v4.pt）→ 贴墙对齐 → 定点停车
+  ├─ 子任务2：导航到生产区 → 厂牌 YOLOv5 识别（sign_pc_v4_compat.pt）→ 贴墙对齐 → 定点停车
   ├─ 子任务3：TCP 通知仿真电脑跑 Gazebo 任务 → 等 RESULT → 解析货物 / 仓库
   └─ 导航到红绿灯引导点 → 左右摆头校正 AMCL 定位 → os.execv() 交接
         └─► scripts/line_follower_traffic_with_avoid.py  （红绿灯 → 巡线 → 避障 → 停车）
@@ -70,7 +70,7 @@ scripts/line_follower_nav_guo.py        总控（国赛入口）
 | 视觉 | OpenCV、PyTorch、YOLOv5（`torch.load` 直接读 checkpoint） |
 | 厂商套件 | 讯飞 ucar 教学包：`ucar_nav`、`ucar_controller`、`meq`（**不在本仓库**，见 [NOTICE](NOTICE.md)） |
 
-> ⚠️ 依赖里有几块**不是本仓库的代码**：`img_err_new9`（厂商传统视觉模块，接口见 [docs/img_err_new9_接口.md](docs/img_err_new9_接口.md)）、YOLOv5 源码，以及两组训练权重（`traffic_v1.pt` 红绿灯 / `sign_pc_v4.pt` 厂牌）。缺这些，节点可以起来，但巡线或识别会直接报错退出。
+> ⚠️ 依赖里有几块**不是本仓库的代码**：`img_err_new9`（厂商传统视觉模块，接口见 [docs/img_err_new9_接口.md](docs/img_err_new9_接口.md)）、YOLOv5 源码，以及两组训练权重（`best_traffic_v5_compat.pt` 红绿灯 / `sign_pc_v4_compat.pt` 厂牌）。缺这些，节点可以起来，但巡线或识别会直接报错退出。
 
 ## 4. 目录结构
 
@@ -114,7 +114,7 @@ cd ~/ucar4_ws && catkin_make
 export UCAR_HOME=~/ucar                       # 下面三个都相对它推导，也可单独指定
 export TRAFFIC_YOLO_ROOT=$UCAR_HOME/yolov5-v1.0
 export TRAFFIC_MEQ_ROOT=$UCAR_HOME/ucar4_ws/src/meq
-export TRAFFIC_WEIGHTS=$TRAFFIC_YOLO_ROOT/weights/traffic_v1.pt
+export TRAFFIC_WEIGHTS=$TRAFFIC_YOLO_ROOT/weights/best_traffic_v5_compat.pt
 
 # 3) 起导航
 roslaunch ucar_nav ucar_navigation.launch
@@ -128,7 +128,7 @@ rosrun ucar_nav line_follower_traffic_with_avoid.py --debug    # 带摄像头调
 
 ```bash
 export SIM_PC_IP=192.168.0.50 SIM_PC_PORT=8888        # 现场仿真电脑地址
-export SIGN_WEIGHTS=$TRAFFIC_YOLO_ROOT/weights/sign_pc_v4.pt
+export SIGN_WEIGHTS=$TRAFFIC_YOLO_ROOT/weights/sign_pc_v4_compat.pt
 rosrun ucar_nav line_follower_nav_guo.py
 ```
 
