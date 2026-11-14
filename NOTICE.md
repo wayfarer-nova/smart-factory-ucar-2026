@@ -51,7 +51,7 @@
 
 - `best_traffic_v5_compat.pt`：红绿灯 4 类（`0 left` / `1 red` / `2 right` / `3 straight`），国赛最终版（第 5 轮，epoch 261）；`_compat` 是为兼容车端 Python 3.6 / torch ≤ 1.10 重新保存的版本
 - `sign_pc_v4_compat.pt`：生产区厂牌 3 类（`0 sign_commodity` / `1 sign_electronics` / `2 sign_food`），总控子任务2 使用
-- 两者都由我们用自己的数据集训练，权重文件不随仓库分发（体积与赛事合规考虑）
+- 两者都由我们用自己的数据集训练，权重文件不随仓库分发（体积与赛事合规考虑），改由 GitHub Release 附件提供：https://github.com/wayfarer-nova/smart-factory-ucar-2026/releases/tag/v1.0.0
 - 想复现：自采数据 → 按上述类别标注 → YOLOv5 训练 → 导出 checkpoint（含 `model` 键）
 
 ⚠️ **类别顺序随权重版本变化，不要混用**：`best_traffic_v1.pt` / `best_traffic_v3.pt` 的顺序是 `0 red` / `1 left` / `2 straight` / `3 right`，与代码里硬编码的 `TRAFFIC_CLASSES`（v5 顺序）不一致，换错权重会静默输出错误标签。

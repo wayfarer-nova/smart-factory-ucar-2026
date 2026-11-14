@@ -91,7 +91,8 @@ smart-factory-ucar-2026/
 │  ├─ 国赛流程.md                             总控的阶段划分、仿真协议、场地常量
 │  ├─ 子任务1接口.md                          子任务1 交接 JSON 的字段契约
 │  ├─ 参数说明.md                            所有可调参数的含义与调法
-│  └─ img_err_new9_接口.md                   厂商视觉模块的接口契约
+│  ├─ img_err_new9_接口.md                   厂商视觉模块的接口契约
+│  └─ RELEASE_v1.0.0.md                      权重附件清单、校验和与已知限制
 ├─ requirements.txt
 ├─ NOTICE.md
 └─ LICENSE
@@ -155,6 +156,21 @@ python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭�
 ```
 
 `--geom` 会把模型类别和白箭头的几何判定并排打出来。两者不一致时最值得排查：灯色对、箭头错，通常是灯面反光或检测框偏了。
+
+### 权重文件从 Release 下载
+
+两个 checkpoint（红绿灯 / 厂牌）不随仓库分发，在 [v1.0.0 Release](https://github.com/wayfarer-nova/smart-factory-ucar-2026/releases/tag/v1.0.0) 里：
+
+| 文件 | 用途 | 大小 |
+|---|---|---|
+| `best_traffic_v5_compat.pt` | 红绿灯 4 类（`0 left` / `1 red` / `2 right` / `3 straight`） | 14.1 MB |
+| `sign_pc_v4_compat.pt` | 厂牌 3 类（`0 sign_commodity` / `1 sign_electronics` / `2 sign_food`） | 14.1 MB |
+
+校验和、加载方式与已知限制见 [docs/RELEASE_v1.0.0.md](docs/RELEASE_v1.0.0.md)。
+
+⚠️ **类别顺序随权重版本变化**：`best_traffic_v1.pt` / `best_traffic_v3.pt` 是 `0 red` / `1 left` / `2 straight` / `3 right`，与代码里的 `TRAFFIC_CLASSES` 相反，换错权重不会报错但标签会错位。
+
+数据集未公开（自采自标，含赛场场景）。想自己训练，按上表类别标注即可，`data.yaml` 写 `nc: 4`、`names: [left, red, right, straight]`，顺序必须和代码一致。
 
 > 地图相关参数（导航点、终点、AMCL 初始位姿）是**针对我们那张场地地图**标定的，换场地必须重标，否则车会撞。
 
