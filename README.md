@@ -104,7 +104,7 @@ smart-factory-ucar-2026/
 ```bash
 # 1) 工作空间
 cd ~/ucar4_ws/src
-git clone <你的仓库地址> ucar_smart_factory
+git clone https://github.com/wayfarer-nova/smart-factory-ucar-2026.git ucar_smart_factory
 cp -r ucar_smart_factory/config/move_base_lzb/* ucar_nav/launch/config/move_base_lzb/
 cp -r ucar_smart_factory/config/launch/*      ucar_nav/launch/config/
 cp    ucar_smart_factory/scripts/*.py         ucar_nav/scripts/ && chmod +x ucar_nav/scripts/*.py
