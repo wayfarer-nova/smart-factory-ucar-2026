@@ -199,4 +199,4 @@ python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭�
 
 ## 11. 作者
 
-本仓库的实车代码与灯板固件由以下同学共同完成：Zhou Zixiang、Yan Hong、Dai Wenxuan、Tan Dehua。
+本仓库的实车代码与灯板固件由以下同学共同完成：wayfarer-nova（GitHub）、Yan Hong、Dai Wenxuan、Tan Dehua（拼音）。
