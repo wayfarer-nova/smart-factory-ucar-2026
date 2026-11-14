@@ -196,3 +196,7 @@ python scripts/traffic_light_demo.py --source 0 --geom              # 加白箭�
 - YOLOv5（Ultralytics）提供检测框架
 - `teb_local_planner` / `move_base` / `amcl` 等 ROS 社区包
 - 队友与指导老师在场地、调参和通宵调试上的支持
+
+## 11. 作者
+
+本仓库的实车代码与灯板固件由以下同学共同完成：Zhou Zixiang、Yan Hong、Dai Wenxuan、Tan Dehua。
